@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Trading System</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>Stock Trading System</h1>
+            </div>
+            <div class="user-info">
+                <span id="currentUser">Admin</span>
+                <button class="btn btn-outline" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="section">
+            <div class="login-container">
+                <h2>Login to Stock System</h2>
+                <div class="form-group">
+                    <label>User ID:</label>
+                    <input type="number" id="loginUserId" placeholder="Enter User ID" value="1">
+                </div>
+                <button class="btn btn-primary" onclick="login()">Login</button>
+                
+                <div class="demo-accounts">
+                    <h3>Demo Accounts:</h3>
+                    <p><strong>Admin:</strong> User ID 1</p>
+                    <p><strong>Regular Users:</strong> User ID 2, 3, 4, 5</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Application -->
+        <div id="mainApp" class="section hidden">
+            <!-- Navigation -->
+            <nav class="nav-tabs">
+                <button class="tab-btn active" onclick="showTab('dashboard')">Dashboard</button>
+                <button class="tab-btn" onclick="showTab('stocks')">Stocks Market</button>
+                <button class="tab-btn" onclick="showTab('portfolio')">My Portfolio</button>
+                <button class="tab-btn" onclick="showTab('trade')">Trade</button>
+                <button class="tab-btn" onclick="showTab('transactions')">Transactions</button>
+                <button id="adminTab" class="tab-btn hidden" onclick="showTab('admin')">Admin</button>
+            </nav>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="cashBalance">Loading...</h3>
+                            <p>Cash Balance</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="portfolioValue">Loading...</h3>
+                            <p>Portfolio Value</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalNetWorth">Loading...</h3>
+                            <p>Total Net Worth</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stocksOwned">Loading...</h3>
+                            <p>Stocks Owned</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="card">
+                        <h3>Recent Transactions</h3>
+                        <div id="recentTransactions" class="transaction-list">
+                            Loading transactions...
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Top Performing Stocks</h3>
+                        <div id="topStocks" class="stock-list">
+                            Loading stocks...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stocks Market Tab -->
+            <div id="stocks" class="tab-content">
+                <h2><i class="fas fa-store"></i> Stocks Market</h2>
+                <div class="search-bar">
+                    <input type="text" id="stockSearch" placeholder="Search stocks..." onkeyup="searchStocks()">
+                </div>
+                <div id="stocksList" class="stocks-grid">
+                    Loading stocks...
+                </div>
+            </div>
+
+            <!-- Portfolio Tab -->
+            <div id="portfolio" class="tab-content">
+                <h2><i class="fas fa-briefcase"></i> My Portfolio</h2>
+                <div id="portfolioList" class="portfolio-grid">
+                    Loading portfolio...
+                </div>
+            </div>
+
+            <!-- Trade Tab -->
+            <div id="trade" class="tab-content">
+                <h2><i class="fas fa-exchange-alt"></i> Trade Stocks</h2>
+                <div class="trade-container">
+                    <div class="form-group">
+                        <label>Select Stock:</label>
+                        <select id="tradeStockId" onchange="updateTradeInfo()">
+                            <option value="">Select a stock</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Quantity:</label>
+                        <input type="number" id="tradeQuantity" value="1" min="1" onchange="updateTradeInfo()">
+                    </div>
+
+                    <div class="trade-info">
+                        <div class="info-item">
+                            <span>Current Price:</span>
+                            <span id="currentPrice">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Total Cost/Value:</span>
+                            <span id="totalAmount">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Available Balance:</span>
+                            <span id="availableBalance">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Owned Quantity:</span>
+                            <span id="ownedQuantity">-</span>
+                        </div>
+                    </div>
+
+                    <div class="trade-actions">
+                        <button class="btn btn-buy" onclick="executeTrade('BUY')">
+                            <i class="fas fa-shopping-cart"></i> Buy Stock
+                        </button>
+                        <button class="btn btn-sell" onclick="executeTrade('SELL')">
+                            <i class="fas fa-money-bill-wave"></i> Sell Stock
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions" class="tab-content">
+                <h2><i class="fas fa-history"></i> Transaction History</h2>
+                <div id="transactionsList" class="transactions-table">
+                    Loading transactions...
+                </div>
+            </div>
+
+            <!-- Admin Tab -->
+            <div id="admin" class="tab-content">
+                <h2><i class="fas fa-cogs"></i> Admin Panel</h2>
+                
+                <div class="admin-actions">
+                    <div class="card">
+                        <h3>Add New User</h3>
+                        <div class="form-group">
+                            <label>Username:</label>
+                            <input type="text" id="newUsername" placeholder="Enter username">
+                        </div>
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="newEmail" placeholder="Enter email">
+                        </div>
+                        <div class="form-group">
+                            <label>Initial Balance:</label>
+                            <input type="number" id="newBalance" value="10000" step="1000">
+                        </div>
+                        <div class="form-group">
+                            <label>Role:</label>
+                            <select id="newRole">
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="addUser()">
+                            <i class="fas fa-user-plus"></i> Add User
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Add New Stock</h3>
+                        <div class="form-group">
+                            <label>Stock Name:</label>
+                            <input type="text" id="newStockName" placeholder="Enter stock name">
+                        </div>
+                        <div class="form-group">
+                            <label>Initial Price:</label>
+                            <input type="number" id="newStockPrice" value="100" step="0.01">
+                        </div>
+                        <button class="btn btn-primary" onclick="addStock()">
+                            <i class="fas fa-plus-circle"></i> Add Stock
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Update Stock Price</h3>
+                        <div class="form-group">
+                            <label>Select Stock:</label>
+                            <select id="updateStockId">
+                                <option value="">Select stock</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>New Price:</label>
+                            <input type="number" id="updateStockPrice" step="0.01">
+                        </div>
+                        <button class="btn btn-warning" onclick="updateStockPrice()">
+                            <i class="fas fa-edit"></i> Update Price
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification System -->
+        <div id="notification" class="notification hidden">
+            <span id="notificationMessage"></span>
+            <button onclick="hideNotification()">&times;</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
